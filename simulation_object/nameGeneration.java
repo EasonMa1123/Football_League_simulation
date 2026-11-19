@@ -11,6 +11,6 @@ public class nameGeneration{
     }
 
     public String clubName(){
-        return club_first_name[(int)(club_first_name.length*Math.random())]+club_last_name[(int)(club_last_name.length*Math.random())];
+        return club_first_name[(int)(club_first_name.length*Math.random())]+" "+club_last_name[(int)(club_last_name.length*Math.random())];
     }
 }
