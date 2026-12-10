@@ -6,6 +6,7 @@ import simulation_object.club;
 import simulation_object.league_table;
 import simulation_object.match;
 import simulation_object.season;
+import simulation_object.transfer;
 
 public class main {
     public static void main(String[] args) {
@@ -29,6 +30,14 @@ public class main {
 
         System.out.println("Football League Season");
         while (!season.isFinished()) {
+            if (season.isTransferWindowDue()) {
+                List<transfer> deals = season.runTransferWindow();
+                System.out.printf("%nMid-Season Transfer Window (%d deals, %s spent)%n",
+                        deals.size(), transfer.formatMoney(season.getTotalTransferSpend()));
+                for (transfer deal : deals) {
+                    System.out.println("TRANSFER " + deal);
+                }
+            }
             int roundIndex = season.getNextRoundIndex();
             List<match> played = season.simulateNextRound();
             System.out.printf("%nMatchweek %d (Day %d)%n",
@@ -44,14 +53,15 @@ public class main {
         }
 
         System.out.printf("%nFinal League Table%n");
-        System.out.printf("%-4s %-22s %3s %3s %3s %3s %4s %4s %4s %4s%n",
-                "Pos", "Team", "P", "W", "D", "L", "GF", "GA", "GD", "Pts");
+        System.out.printf("%-4s %-22s %-8s %3s %3s %3s %3s %4s %4s %4s %4s%n",
+                "Pos", "Team", "Form.", "P", "W", "D", "L", "GF", "GA", "GD", "Pts");
         List<league_table.Standing> standings = season.getTable().getStandings();
         for (int i = 0; i < standings.size(); i++) {
             league_table.Standing standing = standings.get(i);
-            System.out.printf("%-4d %-22s %3d %3d %3d %3d %4d %4d %4d %4d%n",
+            System.out.printf("%-4d %-22s %-8s %3d %3d %3d %3d %4d %4d %4d %4d%n",
                     i + 1,
                     standing.getClub().getName(),
+                    standing.getClub().getFormation().getDisplayName(),
                     standing.getPlayed(),
                     standing.getWon(),
                     standing.getDrawn(),
@@ -63,7 +73,22 @@ public class main {
         }
 
         club champion = season.getChampion();
-        System.out.printf("%nChampions: %s%n", champion.getName());
+        System.out.printf("%nChampions: %s (manager %s, %s)%n", champion.getName(),
+                champion.getManager().getName(),
+                champion.getFormation().getDisplayName());
+
+        System.out.printf("%nClub Finances After Transfers%n");
+        for (league_table.Standing standing : standings) {
+            club team = standing.getClub();
+            System.out.printf("%-22s budget %s (started %s, %s) — spent %s, received %s%n",
+                    team.getName(),
+                    transfer.formatMoney(team.getTransferBudget()),
+                    transfer.formatMoney(team.getInitialTransferBudget()),
+                    (team.getBudgetChange() > 0 ? "+" : "")
+                            + transfer.formatMoney(team.getBudgetChange()),
+                    transfer.formatMoney(team.getTransferSpent()),
+                    transfer.formatMoney(team.getTransferReceived()));
+        }
 
         System.out.printf("%nTop Scorers%n");
         for (season.Scorer scorer : season.getTopScorers(10)) {

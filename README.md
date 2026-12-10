@@ -1,9 +1,16 @@
 # Football League Simulation
 
 A football league simulator with a Swing GUI: live league table, fixtures
-and results by matchweek, top scorers and club squads. Match results are
-simulated from each squad's player attributes (attack vs defence ratings),
-with goals credited to individual players.
+and results by matchweek, top scorers, club squads and a mid-season
+transfer window. Every player has a position (goalkeeper to striker) with
+position-based attributes, and every club has a manager who chooses a
+formation (4-4-2, 4-3-3, 4-2-3-1, 3-5-2, 3-4-3 or 5-3-2) and picks the
+starting XI. Match results are simulated from the two starting XIs
+(attack vs defence ratings), with goals credited to individual players.
+Halfway through the season the transfer window opens: managers sign
+upgrades for the weakest slot in their formation, fees are negotiated
+from each player's market value, and club budgets change as money moves
+between clubs.
 
 ## Requirements
 
@@ -38,11 +45,18 @@ In the GUI you can:
 - Simulate one matchweek at a time, the whole season at once, or auto-play
   it at an adjustable speed
 - Watch the league table update (played, W/D/L, goals, goal difference,
-  points and last-five form; top four and relegation places highlighted)
+  points, last-five form and each club's formation; top four and
+  relegation places highlighted)
 - Browse fixtures and results by matchweek — double-click a result to see
-  the goalscorers and minutes
-- See the top scorers chart
-- Click a club in the table to inspect its squad and player attributes
+  the goalscorers, minutes, managers and formations
+- See the top scorers chart, with each scorer's position
+- At halfway, the transfer window runs: a summary pops up, and the
+  Transfers tab lists every deal with its fee and market value, plus a
+  club finances table showing how each budget changed (start budget,
+  spent, received, budget now)
+- Click a club in the table to see its manager, a pitch diagram of his
+  formation and starting XI, and the full squad with positions, position
+  ratings, market values and attributes
 
 ## Console mode
 

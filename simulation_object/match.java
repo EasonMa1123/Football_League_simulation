@@ -83,23 +83,42 @@ public class match {
         return scored;
     }
 
+    /**
+     * Picks a goalscorer from the manager's starting XI, weighted by
+     * shooting and by position: strikers score most, goalkeepers
+     * almost never.
+     */
     private player pickScorer(club team) {
-        player[] squad = team.getSquad();
+        List<manager.selection> xi = team.getStartingXI();
         double totalWeight = 0;
-        double[] weights = new double[squad.length];
-        for (int i = 0; i < squad.length; i++) {
-            double shooting = squad[i].getAttributes().getAttribute("shooting") + 1;
-            weights[i] = shooting * shooting;
+        double[] weights = new double[xi.size()];
+        for (int i = 0; i < xi.size(); i++) {
+            manager.selection selection = xi.get(i);
+            double shooting = selection.player().getAttributes().getAttribute("shooting") + 1;
+            weights[i] = shooting * shooting * positionScoringWeight(selection.position());
             totalWeight += weights[i];
         }
         double pick = RANDOM.nextDouble() * totalWeight;
-        for (int i = 0; i < squad.length; i++) {
+        for (int i = 0; i < xi.size(); i++) {
             pick -= weights[i];
             if (pick <= 0) {
-                return squad[i];
+                return xi.get(i).player();
             }
         }
-        return squad[squad.length - 1];
+        return xi.get(xi.size() - 1).player();
+    }
+
+    private double positionScoringWeight(position position) {
+        return switch (position) {
+            case ST -> 3.0;
+            case LW, RW -> 2.5;
+            case CAM -> 2.0;
+            case LM, RM -> 1.5;
+            case CM -> 1.0;
+            case CDM -> 0.6;
+            case LB, CB, RB -> 0.3;
+            case GK -> 0.02;
+        };
     }
 
     private int samplePoisson(double lambda) {
