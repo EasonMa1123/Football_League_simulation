@@ -1,3 +1,4 @@
+package simulation_object;
 public class nameGeneration{
     private String[] first_name = {"ben","Josh","John","William","Alex","Clayton","Denis"};
     private String[] last_name = {"White","velon","Ame","Jacob","Wolfson"};

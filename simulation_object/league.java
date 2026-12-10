@@ -1,5 +1,4 @@
-
-
+package simulation_object;
 public class league {
     private final club[] clubs;
     private final fixture fixture;
@@ -16,4 +15,6 @@ public class league {
     public fixture getFixture() {
         return fixture;
     }
+
+
 }

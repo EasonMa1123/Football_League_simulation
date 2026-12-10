@@ -1,3 +1,4 @@
+package simulation_object;
 abstract public class person{
     private String name;
     private int age;

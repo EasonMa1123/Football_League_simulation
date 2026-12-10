@@ -1,4 +1,4 @@
-
+package simulation_object;
 
 public class attributes{
     private int pace;
