@@ -7,6 +7,10 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import simulation_object.club;
+import simulation_object.fixture;
+import simulation_object.match;
+
 class fixtureTest {
     @Test
     void createsHomeAndAwayMatchesForEveryPair() {

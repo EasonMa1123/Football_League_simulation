@@ -1,50 +1,74 @@
+import java.awt.GraphicsEnvironment;
 import java.util.List;
 
-import simulation_object.calendar;
+import gui.LeagueGui;
 import simulation_object.club;
-import simulation_object.league;
+import simulation_object.league_table;
 import simulation_object.match;
+import simulation_object.season;
 
 public class main {
     public static void main(String[] args) {
-        int teamCount = 20;
-        club[] clubs = new club[teamCount];
-        for (int i = 0; i < teamCount; i++) {
-            clubs[i] = new club();
-        }
-        league season = new league(clubs);
-        List<List<match>> rounds = season.getFixture().getRounds();
-
-        if (rounds.size() > calendar.DAYS_IN_YEAR) {
-            throw new IllegalStateException("The league has more rounds than calendar days");
-        }
-
-        calendar seasonCalendar = new calendar();
-        for (int roundIndex = 0; roundIndex < rounds.size(); roundIndex++) {
-            int day = rounds.size() <= 1
-                    ? 0
-                    : roundIndex * (calendar.DAYS_IN_YEAR - 1) / (rounds.size() - 1);
-            for (match game : rounds.get(roundIndex)) {
-                seasonCalendar.addMatch(day, game);
+        boolean consoleMode = GraphicsEnvironment.isHeadless();
+        for (String arg : args) {
+            if (arg.equals("--console")) {
+                consoleMode = true;
             }
         }
+
+        if (consoleMode) {
+            runConsoleSeason();
+        } else {
+            LeagueGui.launch();
+        }
+    }
+
+    /** Text mode: simulates a whole season and prints every result plus the final table. */
+    private static void runConsoleSeason() {
+        season season = new season(20);
 
         System.out.println("Football League Season");
-        for (int day = 0; day < calendar.DAYS_IN_YEAR; day++) {
-            List<match> matches = seasonCalendar.getMatches(day);
-            if (matches.isEmpty()) {
-                continue;
-            }
-
-            System.out.printf("%nDay %d%n", day + 1);
-            for (match game : matches) {
-                match.Result result = game.simulate();
+        while (!season.isFinished()) {
+            int roundIndex = season.getNextRoundIndex();
+            List<match> played = season.simulateNextRound();
+            System.out.printf("%nMatchweek %d (Day %d)%n",
+                    roundIndex + 1, season.getRoundDay(roundIndex) + 1);
+            for (match game : played) {
+                match.Result result = game.getResult();
                 System.out.printf("%s %d - %d %s%n",
                         game.getHomeClub().getName(),
                         result.homeGoals(),
                         result.awayGoals(),
                         game.getAwayClub().getName());
             }
+        }
+
+        System.out.printf("%nFinal League Table%n");
+        System.out.printf("%-4s %-22s %3s %3s %3s %3s %4s %4s %4s %4s%n",
+                "Pos", "Team", "P", "W", "D", "L", "GF", "GA", "GD", "Pts");
+        List<league_table.Standing> standings = season.getTable().getStandings();
+        for (int i = 0; i < standings.size(); i++) {
+            league_table.Standing standing = standings.get(i);
+            System.out.printf("%-4d %-22s %3d %3d %3d %3d %4d %4d %4d %4d%n",
+                    i + 1,
+                    standing.getClub().getName(),
+                    standing.getPlayed(),
+                    standing.getWon(),
+                    standing.getDrawn(),
+                    standing.getLost(),
+                    standing.getGoalsFor(),
+                    standing.getGoalsAgainst(),
+                    standing.getGoalDifference(),
+                    standing.getPoints());
+        }
+
+        club champion = season.getChampion();
+        System.out.printf("%nChampions: %s%n", champion.getName());
+
+        System.out.printf("%nTop Scorers%n");
+        for (season.Scorer scorer : season.getTopScorers(10)) {
+            System.out.printf("%s (%s) - %d goals%n",
+                    scorer.player().getName(), scorer.club().getName(), scorer.goals());
         }
     }
 }
