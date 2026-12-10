@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 
 /**
@@ -29,8 +30,12 @@ public class season {
     private final int[] roundDays;
     private final Map<player, Integer> goalsByPlayer = new HashMap<>();
     private final Map<player, club> clubByPlayer = new HashMap<>();
+    private final List<transfer> transfers = new ArrayList<>();
+    private final int transferWindowRound;
+    private final Random transferRandom = new Random();
 
     private int nextRound = 0;
+    private boolean transferWindowCompleted = false;
 
     public season(int teamCount) {
         this(createClubs(teamCount));
@@ -63,6 +68,7 @@ public class season {
                 clubByPlayer.put(squadPlayer, team);
             }
         }
+        this.transferWindowRound = rounds.size() / 2;
     }
 
     /** Creates clubs with unique names. */
@@ -126,14 +132,75 @@ public class season {
         return nextRound >= rounds.size();
     }
 
+    /** Round index (0-based) before which the mid-season window opens. */
+    public int getTransferWindowRound() {
+        return transferWindowRound;
+    }
+
+    /** True when half the season is played and the window has not run yet. */
+    public boolean isTransferWindowDue() {
+        return !transferWindowCompleted && nextRound == transferWindowRound && !isFinished();
+    }
+
+    public boolean isTransferWindowCompleted() {
+        return transferWindowCompleted;
+    }
+
+    /** Every completed transfer this season, in the order deals were done. */
+    public List<transfer> getTransfers() {
+        return List.copyOf(transfers);
+    }
+
+    /** Total fees paid across all transfers this season. */
+    public long getTotalTransferSpend() {
+        return transfers.stream().mapToLong(transfer::fee).sum();
+    }
+
+    /** The most expensive transfer this season, or null if there were none. */
+    public transfer getBiggestTransfer() {
+        return transfers.stream()
+                .max(Comparator.comparingLong(transfer::fee))
+                .orElse(null);
+    }
+
+    /** The club a player currently belongs to. */
+    public club getClubOf(player player) {
+        return clubByPlayer.get(player);
+    }
+
     /**
-     * Simulates the next round of matches and updates the table.
-     * Returns the matches played, or an empty list if the season is over.
+     * Runs the mid-season transfer window if it is due: clubs buy and
+     * sell, fees move between budgets, and squads change before the
+     * second half of the season. Returns the deals done, or an empty
+     * list if the window is not due or has already run. Safe to call
+     * more than once — the window only ever runs once.
+     */
+    public List<transfer> runTransferWindow() {
+        if (!isTransferWindowDue()) {
+            return List.of();
+        }
+        int day = roundDays[transferWindowRound];
+        List<transfer> deals = transfer_window.run(clubs, table, goalsByPlayer,
+                transferWindowRound, day, transferRandom);
+        for (transfer deal : deals) {
+            clubByPlayer.put(deal.player(), deal.toClub());
+        }
+        transfers.addAll(deals);
+        transferWindowCompleted = true;
+        return deals;
+    }
+
+    /**
+     * Simulates the next round of matches and updates the table. The
+     * mid-season transfer window runs automatically before the first
+     * round of the second half. Returns the matches played, or an
+     * empty list if the season is over.
      */
     public List<match> simulateNextRound() {
         if (isFinished()) {
             return List.of();
         }
+        runTransferWindow();
         List<match> played = rounds.get(nextRound);
         for (match game : played) {
             match.Result result = game.simulate();
