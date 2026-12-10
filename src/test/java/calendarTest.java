@@ -5,6 +5,10 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import simulation_object.calendar;
+import simulation_object.club;
+import simulation_object.match;
+
 class calendarTest {
     @Test
     void storesMultipleMatchesOnEachDayOfThe365DayCalendar() {
