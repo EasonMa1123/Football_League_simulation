@@ -15,12 +15,21 @@
     </properties>
 
     <build>
-        <sourceDirectory>simulation_object</sourceDirectory>
+        <sourceDirectory>${project.basedir}</sourceDirectory>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
+                <configuration>
+                    <includes>
+                        <include>main.java</include>
+                        <include>simulation_object/**/*.java</include>
+                    </includes>
+                    <testIncludes>
+                        <testInclude>**/*.java</testInclude>
+                    </testIncludes>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

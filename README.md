@@ -30,6 +30,6 @@ mvn compile exec:java
 ```
 
 The application entry point is `main.java`; supporting Java sources are in
-`simulation_object`. Maven compiles them for Java 17. Tests belong in
+`simulation_object`. Maven compiles both for Java 17. Tests belong in
 `src/test/java`. Maven writes compiled classes and reports to `target`; test
 reports are in `target/surefire-reports`.
